@@ -1,0 +1,66 @@
+version: '3.9'
+
+services:
+
+  payments-api:
+    build:
+      context: ./services/payments-api
+      dockerfile: ../../infrastructure/docker/Dockerfile.payments
+    container_name: fintech-payments-api
+    ports:
+      - "3000:3000"
+    environment:
+      - PORT=3000
+      - FRAUD_SERVICE_URL=http://fraud-detection:5001
+      - DB_PATH=/app/data/fintech.db
+      - LOG_LEVEL=info
+      - NODE_ENV=production
+    volumes:
+      - fintech-data:/app/data
+      - fintech-logs:/app/logs
+    depends_on:
+      - fraud-detection
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:3000/health"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+
+  fraud-detection:
+    build:
+      context: ./services/fraud-detection
+      dockerfile: ../../infrastructure/docker/Dockerfile.fraud
+    container_name: fintech-fraud-detection
+    ports:
+      - "5001:5001"
+    environment:
+      - PORT=5001
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:5001/health"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+
+  transaction-processor:
+    build:
+      context: ./services/transaction-processor
+      dockerfile: ../../infrastructure/docker/Dockerfile.processor
+    container_name: fintech-tx-processor
+    environment:
+      - DB_PATH=/app/data/fintech.db
+      - REPORT_INTERVAL=30
+    volumes:
+      - fintech-data:/app/data
+    depends_on:
+      - payments-api
+    restart: unless-stopped
+
+volumes:
+  fintech-data:
+  fintech-logs:
+
+networks:
+  default:
+    name: fintech-network

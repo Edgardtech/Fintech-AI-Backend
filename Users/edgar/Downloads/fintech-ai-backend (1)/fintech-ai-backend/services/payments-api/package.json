@@ -1,0 +1,25 @@
+{
+  "name": "payments-api",
+  "version": "1.0.0",
+  "description": "High-performance Payments API with event-driven fraud detection",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "nodemon src/server.js",
+    "test": "jest --coverage"
+  },
+  "dependencies": {
+    "express": "^4.18.2",
+    "uuid": "^9.0.0",
+    "winston": "^3.11.0",
+    "joi": "^17.11.0",
+    "better-sqlite3": "^9.4.3",
+    "axios": "^1.6.5",
+    "dotenv": "^16.4.1"
+  },
+  "devDependencies": {
+    "nodemon": "^3.0.3",
+    "jest": "^29.7.0",
+    "supertest": "^6.3.4"
+  }
+}
